@@ -4,7 +4,7 @@ Caderno público de engenharia focado em **Desenvolvimento, DevOps, Cyberseguran
 
 ## Arquitetura e Convenções
 
-Todas as decisões estruturantes estão documentadas em [`docs/adr/`](./docs/adr/):
+Todas as decisões estruturantes estão documentadas em [`docs/adr/`](./docs/adr/) e o passo a passo de escrita/publicação está em [`docs/fluxo-criacao-posts.md`](./docs/fluxo-criacao-posts.md):
 
 - **Gerenciador exclusivo**: `yarn` (`yarn.lock`; `package-lock.json` bloqueado).
 - **Páginas**: Route Group `src/app/(app)/`.
