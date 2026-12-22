@@ -1,0 +1,30 @@
+---
+title: "Sempre definir limites .min() e .max() em schemas Zod de fronteira"
+summary: "Um schema Zod sem teto de caracteres ou itens aceita payloads gigantes e dificulta testes determinísticos de limite máximo."
+publishedAt: "2026-12-21"
+pillar: "dev"
+template: "til"
+tags: ["zod", "typescript", "seguranca", "testes"]
+locale: "pt-br"
+draft: false
+related: ["validando-fronteiras-com-zod-e-vitest"]
+---
+
+## O que aprendi
+
+Validar apenas `z.string()` ou `z.number().int()` protege contra tipo errado, mas ainda permite strings de dezenas de megabytes, números negativos inesperados ou arrays enormes.
+
+Definir constantes centralizadas de limite (`MIN` e `MAX`) torna o contrato explícito e simplifica criar testes unitários de fronteira exata (`min - 1`, `min`, `max`, `max + 1`).
+
+## Exemplo Prático
+
+```ts title="limites.ts"
+import { z } from "zod";
+
+export const SearchLimitSchema = z.number().int().min(1).max(100);
+```
+
+## Quando usar (ou evitar)
+
+- **Use sempre**: em qualquer fronteira de API, CLI, frontmatter ou entrada de usuário (aprofundado em [Validando fronteiras com Zod e Vitest](/posts/validando-fronteiras-com-zod-e-vitest)).
+- **Atenção**: em Zod v4, `z.record(keySchema, valueSchema)` exige explicitamente dois argumentos.

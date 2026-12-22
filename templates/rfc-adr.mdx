@@ -1,0 +1,45 @@
+---
+title: "{{TITLE}}"
+summary: "Decisão arquitetural documentada com problema, alternativas descartadas, trade-offs e riscos."
+publishedAt: "{{PUBLISHED_AT}}"
+pillar: "{{PILLAR}}"
+template: "rfc-adr"
+decisionStatus: "aceito"
+tags: {{TAGS}}
+locale: "pt-br"
+draft: true
+related: []
+---
+
+## Contexto
+
+Fatos concretos do cenário atual e restrições técnicas ou operacionais.
+
+## Problema
+
+Qual dor específica esta decisão resolve e por que não decidir agora custaria caro.
+
+## Objetivos e Non-Goals
+
+- **Objetivos**: O que precisa ser verdade após esta decisão.
+- **Non-Goals**: O que explicitamente fica fora de escopo nesta fase.
+
+## Solução Escolhida
+
+Descreva fronteiras, contratos e invariantes. Você pode adicionar um diagrama em imagem (`public/images/posts/`) ou Mermaid:
+
+<!-- ![Diagrama da arquitetura](/images/posts/arquitetura-decisao.png "Legenda opcional abaixo da imagem") -->
+
+```mermaid
+flowchart LR
+  A["Componente A"] --> B["Fronteira / Contrato"] --> C["Componente B"]
+```
+
+## Alternativas Descartadas
+
+1. **Alternativa 1**: Por que era viável e por que perdeu.
+2. **Alternativa 2**: Por que foi descartada neste momento.
+
+## Riscos e Mitigações
+
+O que pode dar errado, qual o raio de explosão e como mitigar ou reverter.

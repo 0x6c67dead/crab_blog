@@ -1,0 +1,51 @@
+---
+title: "Por que comecei o crab_blog sem banco de dados (e onde entra o Prisma)"
+summary: "Como uma arquitetura Git-first em MDX + SSG escala melhor para leitura, reduz a superfície de ataque e isola a fronteira para Prisma + PostgreSQL na Fase 2."
+publishedAt: "2026-12-22"
+pillar: "arquitetura"
+template: "rfc-adr"
+decisionStatus: "aceito"
+tags: ["nextjs", "ssg", "arquitetura", "prisma", "k3s"]
+locale: "pt-br"
+draft: false
+series: "construindo-o-crab-blog"
+seriesOrder: 1
+related: ["validando-fronteiras-com-zod-e-vitest"]
+---
+
+## Contexto
+
+Quando decidi construir meu blog técnico para organizar estudos de Desenvolvimento, DevOps e Cybersegurança, o primeiro instinto foi plugar um banco de dados logo no dia zero. Afinal, estamos acostumados a pensar em aplicações web como `frontend -> API -> banco`.
+
+Mas parar para questionar esse reflexo mudou toda a arquitetura do projeto.
+
+## Problema
+
+Em um blog pessoal, **99,9% do tráfego é leitura pura** de conteúdo que muda poucas vezes por semana. Consultar um banco relacional em cada requisição para devolver o mesmo texto cria três problemas evitáveis:
+
+1. **Gargalo de escalabilidade sob pico**: se um artigo viralizar, milhares de leitores disputam o *connection pool* do banco.
+2. **Manutenção ociosa**: backups, atualizações de engine e pausas por inatividade em planos gratuitos antes mesmo de haver funcionalidades dinâmicas.
+3. **Superfície de ataque desnecessária**: credenciais de banco, rotas de escrita e superfície de SQL Injection expostas sem entregar valor ao leitor.
+
+## Solução Escolhida
+
+Separar claramente **leitura estática** (Fase 1) de **escrita comunitária** (Fase 2):
+
+![Arquitetura estática na Fase 1 e banco Prisma isolado na Fase 2](/images/posts/arquitetura-estatica-crab-blog.jpg "Separação entre leitura estática instantânea (SSG) e escrita dinâmica futura via Prisma no k3s")
+
+> [!IMPORTANT]
+> Mesmo quando o **Prisma ORM + PostgreSQL** entrar na Fase 2 para comentários e reações próprios, os artigos continuarão 100% estáticos. Se o banco reiniciar durante uma manutenção do `k3s`, nenhum texto sai do ar.
+
+## Alternativas Descartadas
+
+| Alternativa | Prós | Por que perdeu na Fase 1 |
+| --- | --- | --- |
+| CMS completo no banco | Edição pelo navegador | Complexidade prematura, lock-in de formato e menor portabilidade |
+| HTML estático sem runtime | Custo mínimo | Dificulta evoluir para APIs tipadas em `src/server/` na Fase 2 |
+
+## Como isso se conecta ao resto do projeto
+
+Essa escolha também determinou nossa política de [validação estrita de fronteiras com Zod e Vitest](/posts/validando-fronteiras-com-zod-e-vitest) e o preparo do runtime standalone para o futuro [hardening de containers em k3s](/posts/hardening-basico-containers-k3s-writeup).
+
+> [!TIP]
+> Todo artigo aqui usa Markdown/GFM canônico: clique em **Copiar Markdown** no final desta página para exportar o texto original limpo.

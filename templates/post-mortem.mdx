@@ -1,0 +1,44 @@
+---
+title: "{{TITLE}}"
+summary: "Resumo direto do incidente/bug encontrado, impacto observado e a causa raiz descoberta."
+publishedAt: "{{PUBLISHED_AT}}"
+pillar: "{{PILLAR}}"
+template: "post-mortem"
+incidentSeverity: "media"
+rootCause: "Descreva a causa raiz em uma frase objetiva"
+tags: {{TAGS}}
+locale: "pt-br"
+draft: true
+related: []
+---
+
+## Resumo do Incidente
+
+O que quebrou, em qual ambiente e qual foi o impacto real percebido.
+
+> [!WARNING]
+> Nunca exponha segredos, tokens, IPs internos sensíveis ou dados privados em logs de post-mortem.
+
+## Contexto e Sintomas
+
+- Versão/stack envolvida
+- Comportamento esperado vs. comportamento observado
+- Evidências iniciais (logs, métricas, stack trace sanitizado)
+
+## Linha de Investigação e Hipóteses
+
+1. **Hipótese 1 (descartada)**: O que testei e por que não era a causa.
+2. **Hipótese 2 (confirmada)**: Qual experimento isolou o comportamento.
+
+## Causa Raiz
+
+Explique o mecanismo exato que provocou a falha.
+
+## Correção Aplicada e Prevenção
+
+```bash title="verificacao.sh"
+# Comandos usados para validar a correção
+```
+
+- **Ação corretiva**: O que resolveu o problema imediatamente.
+- **Prevenção permanente**: Teste unitário, alerta, validação ou hardening criado para evitar reincidência.

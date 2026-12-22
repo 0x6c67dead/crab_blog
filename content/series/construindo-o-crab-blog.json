@@ -1,0 +1,7 @@
+{
+  "slug": "construindo-o-crab-blog",
+  "title": "Construindo o crab_blog: Da Vercel ao k3s",
+  "description": "Série técnica documentando as decisões arquiteturais, hardening de aplicação, testes de fronteira e a futura migração do blog para uma KVM provisionada com Ansible e orquestrada via k3s.",
+  "pillar": "arquitetura",
+  "status": "em-andamento"
+}

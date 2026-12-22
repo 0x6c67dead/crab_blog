@@ -1,0 +1,45 @@
+---
+title: "Hardening inicial de workloads Next.js standalone para um cluster k3s"
+summary: "Checklist prático de segurança defensiva em laboratório local: processo non-root, readOnlyRootFilesystem, headers HTTP e healthchecks stateless."
+publishedAt: "2026-12-18"
+pillar: "cybersec"
+template: "writeup"
+targetEnvironment: "Lab Local Linux + Docker + k3s"
+category: "Container Security & AppSec"
+tags: ["cybersec", "k3s", "devops", "hardening", "linux"]
+locale: "pt-br"
+draft: false
+series: "construindo-o-crab-blog"
+seriesOrder: 3
+related: ["arquitetura-estatica-git-first-crab-blog", "namespaces-e-cgroups-na-pratica"]
+---
+
+## Escopo e Ambiente de Laboratório
+
+Este write-up documenta os controles defensivos aplicados antes de levar uma aplicação Next.js `standalone` para um cluster `k3s` provisionado via Ansible em uma KVM.
+
+> [!CAUTION]
+> Todo experimento foi validado em laboratório local controlado com foco exclusivo em engenharia defensiva e redução de superfície de ataque.
+
+## Superfície de Ataque Comum em Containers Web
+
+Ao empacotar apps Node.js de forma padrão, quatro falhas aparecem com frequência:
+
+1. Processo rodando como `UID 0` (`root`) dentro do container.
+2. Filesystem raiz gravável permitindo persistência de artefatos em caso de RCE.
+3. Ausência de headers HTTP básicos (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`).
+4. Dependências de desenvolvimento e lockfiles inconsistentes inchando a imagem final.
+
+## Mitigação e Hardening Aplicados
+
+```bash title="verificacao-headers.sh"
+curl -fsSI http://localhost:3000/api/healthz | grep -iE "x-content-type|x-frame-options|referrer-policy|x-powered-by"
+```
+
+![Fluxo de tráfego e hardening do container Next.js standalone no k3s](/images/posts/hardening-containers-k3s.jpg "Camadas defensivas: Ingress TLS, processo non-root UID 1001, healthcheck stateless e headers de segurança")
+
+### Checklist Defensivo para Revisão
+
+- `poweredByHeader: false` no `next.config.ts` para evitar fingerprinting trivial.
+- Rota `/api/healthz` sem acesso a segredos ou banco para `livenessProbe` / `readinessProbe`.
+- Relembrar fundamentos de isolamento do kernel no TIL [Namespaces e cgroups na prática](/til/namespaces-e-cgroups-na-pratica).

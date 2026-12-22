@@ -1,0 +1,28 @@
+---
+title: "Containers não são VMs: namespaces isolam, cgroups limitam"
+summary: "Resumo direto das duas primitivas do kernel Linux que sustentam Docker e k3s, essencial para raciocinar sobre container hardening."
+publishedAt: "2026-12-17"
+pillar: "cybersec"
+template: "til"
+tags: ["linux", "containers", "cybersec", "k3s"]
+locale: "pt-br"
+draft: false
+related: ["hardening-basico-containers-k3s-writeup"]
+---
+
+## O que aprendi
+
+Um container Linux é um processo comum no host compartilhando o mesmo kernel, controlado por duas primitivas principais:
+
+- **Namespaces (`pid`, `net`, `mnt`, `uts`, `ipc`, `user`)**: definem *o que* o processo consegue enxergar.
+- **cgroups v2**: definem *quanto* de CPU, memória e I/O o processo pode consumir.
+
+## Exemplo Prático
+
+```bash title="inspecionar-namespaces.sh"
+ls -l /proc/$$/ns
+```
+
+## Quando usar esse modelo mental
+
+Sempre que revisar um `SecurityContext` no `k3s` (como visto no [write-up de hardening](/posts/hardening-basico-containers-k3s-writeup)): lembrar que o kernel é compartilhado deixa óbvio por que rodar sem `root` (`runAsNonRoot: true`) e dropar capabilities Linux é obrigatório.

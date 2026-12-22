@@ -1,0 +1,42 @@
+---
+title: "Post-mortem: Dark mode ignorando a classe .dark no Tailwind CSS v4"
+summary: "Como a mudança de estratégia do variante dark no Tailwind v4 fez o toggle de tema parar de responder e como a diretiva @custom-variant resolveu em definitivo."
+publishedAt: "2026-12-15"
+pillar: "devops"
+template: "post-mortem"
+incidentSeverity: "baixa"
+rootCause: "Tailwind CSS v4 usa prefers-color-scheme por padrão até declarar @custom-variant dark"
+tags: ["tailwind", "css", "nextjs", "troubleshooting"]
+locale: "pt-br"
+draft: false
+related: ["arquitetura-estatica-git-first-crab-blog"]
+---
+
+## Resumo do Incidente
+
+Durante a prototipação de um layout Dark-first com `next-themes` (`attribute="class"`), clicar no botão de alternância mudava corretamente `<html class="dark">`, porém utilitários `dark:*` continuavam presos à preferência do sistema operacional.
+
+## Contexto e Sintomas
+
+- Stack: Next.js App Router + Tailwind CSS v4 + `next-themes`.
+- Sintoma: variáveis CSS dentro de `.dark { ... }` atualizavam corretamente, mas classes `dark:bg-...` ignoravam o clique do usuário.
+
+## Linha de Investigação
+
+1. **Hipótese 1 (descartada)**: `ThemeProvider` não aplicando a classe no `<html>`. Descartada ao inspecionar o DOM: a classe `dark` alternava normalmente.
+2. **Hipótese 2 (confirmada)**: No Tailwind v4 (CSS-first), `darkMode: "class"` do antigo `tailwind.config.ts` deixou de existir e o comportamento padrão passou a ser `prefers-color-scheme`.
+
+## Causa Raiz
+
+Sem declarar explicitamente a diretiva `@custom-variant dark` no CSS principal, o compilador do Tailwind v4 gera media queries de sistema operacional em vez de seletores baseados na classe `.dark`.
+
+## Correção Aplicada e Prevenção
+
+```css title="src/app/globals.css"
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+> [!TIP]
+> Combinar `@custom-variant dark` com variáveis CSS semânticas (`--bg-primary`, `--text-primary`) mantém a troca de tema previsível e facilita testar novas paletas sem editar dezenas de componentes.

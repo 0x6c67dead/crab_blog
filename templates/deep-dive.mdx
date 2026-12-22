@@ -1,0 +1,51 @@
+---
+title: "{{TITLE}}"
+summary: "Descreva em 1 a 2 frases diretas o problema técnico e o que o leitor vai dominar ao final deste estudo."
+publishedAt: "{{PUBLISHED_AT}}"
+pillar: "{{PILLAR}}"
+template: "deep-dive"
+level: "intermediario"
+tags: {{TAGS}}
+locale: "pt-br"
+draft: true
+related: []
+---
+
+## Contexto e Motivação
+
+Explique o problema real que motivou este estudo e por que vale entender como a tecnologia funciona por baixo dos panos.
+
+> [!NOTE]
+> Use alertas GitHub padrão para destacar premissas, versões testadas ou observações importantes.
+
+## Conceitos Fundamentais
+
+Derive os fundamentos antes de mostrar código. Para ilustrar arquitetura ou fluxos, salve sua imagem em `public/images/posts/` e insira em Markdown puro (o texto entre aspas vira legenda automática com zoom ao clicar):
+
+<!-- ![Descrição do diagrama](/images/posts/meu-diagrama.png "Legenda opcional exibida abaixo da imagem") -->
+
+Também há suporte opcional a blocos Mermaid padrão:
+
+```mermaid
+flowchart LR
+  A["Entrada"] --> B["Processamento"] --> C["Saída"]
+```
+
+## Implementação Passo a Passo
+
+Mostre exemplos reais, reproduzíveis e enxutos:
+
+```ts title="exemplo.ts"
+export function example(input: string): string {
+  return input.trim();
+}
+```
+
+## Trade-offs e Limites
+
+- Onde essa abordagem brilha?
+- Onde ela começa a quebrar ou custar caro?
+
+## Conclusão e Referências
+
+Resuma os 3 principais aprendizados para revisão futura e linke documentos oficiais ou outros artigos seus.
