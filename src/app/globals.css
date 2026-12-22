@@ -1,0 +1,269 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Paleta Semântica Sóbria do crab_blog (Edite apenas este bloco para testar!)
+   ========================================================================== */
+:root {
+  --bg-primary: #f5f0e6;
+  --bg-surface: #ebe4d6;
+  --bg-elevated: #faf6ee;
+  --text-primary: #1f1c18;
+  --text-secondary: #575047;
+  --text-muted: #786f64;
+  --border-subtle: #ded5c5;
+  --border-strong: #c2b6a3;
+  --accent-primary: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-subtle: #f3dfc8;
+  --accent-foreground: #7c2d12;
+  --title-card: #9a3412;
+  --title-card-hover: #c2410c;
+
+  --font-reading: var(--font-literata), Georgia, Cambria, "Times New Roman", serif;
+}
+
+.dark {
+  --bg-primary: #1f1e1c;
+  --bg-surface: #282623;
+  --bg-elevated: #322f2b;
+  --text-primary: #e8e4dc;
+  --text-secondary: #aba59b;
+  --text-muted: #7d786f;
+  --border-subtle: #383530;
+  --border-strong: #4d4842;
+  --accent-primary: #d97742;
+  --accent-hover: #ea8a56;
+  --accent-subtle: #38251c;
+  --accent-foreground: #f3c6ad;
+  --title-card: #e89d62;
+  --title-card-hover: #f3b888;
+}
+
+@theme inline {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-title-card: var(--title-card);
+  --color-title-card-hover: var(--title-card-hover);
+  --font-sans: var(--font-literata), Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-reading: var(--font-literata), Georgia, Cambria, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-reading);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-reading);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   Prose / Leitura Editorial Longa
+   ========================================================================== */
+.crab-prose {
+  font-family: var(--font-reading);
+  color: var(--text-primary);
+  line-height: 1.82;
+  font-size: 1.075rem;
+}
+
+.crab-prose h1,
+.crab-prose h2,
+.crab-prose h3,
+.crab-prose h4 {
+  font-family: var(--font-reading);
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+  scroll-margin-top: 5.5rem;
+}
+
+.crab-prose h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.crab-prose h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.crab-prose a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+}
+
+.crab-prose a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-primary);
+}
+
+.crab-prose .heading-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crab-prose .heading-anchor:hover {
+  color: var(--accent-primary);
+}
+
+.crab-prose p,
+.crab-prose li {
+  color: var(--text-primary);
+}
+
+.crab-prose strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.crab-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.15rem;
+  padding: 0.1rem 0.35rem;
+  color: var(--text-primary);
+}
+
+.crab-prose :not(pre) > code::before,
+.crab-prose :not(pre) > code::after {
+  content: none;
+}
+
+.crab-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-reading);
+  font-size: 0.94rem;
+}
+
+.crab-prose th {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+}
+
+.crab-prose td {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.65rem 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Shiki Dual-Theme (rehype-pretty-code)
+   ========================================================================== */
+figure[data-rehype-pretty-code-figure] {
+  margin: 1.5rem 0;
+  border-radius: 0.2rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+figcaption[data-rehype-pretty-code-title] {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.5rem 0.95rem;
+}
+
+figure[data-rehype-pretty-code-figure] pre {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  background-color: transparent !important;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+code[data-theme*=" "],
+code[data-theme*=" "] span {
+  color: var(--shiki-light);
+}
+
+.dark code[data-theme*=" "],
+.dark code[data-theme*=" "] span {
+  color: var(--shiki-dark);
+}
+
+span[data-highlighted-line] {
+  display: inline-block;
+  width: 100%;
+  background-color: var(--accent-subtle);
+  border-left: 2px solid var(--accent-primary);
+  padding-left: 0.5rem;
+  margin-left: -0.5rem;
+}
+
+/* ==========================================================================
+   GitHub Alerts (rehype-github-alerts) — Estilo Editorial Monocromático
+   ========================================================================== */
+.markdown-alert {
+  margin: 1.5rem 0;
+  padding: 0.95rem 1.15rem;
+  border-radius: 0.2rem;
+  border: 1px solid var(--border-subtle);
+  border-left-width: 3px;
+  border-left-color: var(--border-strong);
+  background-color: var(--bg-surface);
+  font-family: var(--font-reading);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  margin-top: 0 !important;
+  margin-bottom: 0.45rem !important;
+}
+
+.markdown-alert p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-alert-important,
+.markdown-alert-warning,
+.markdown-alert-caution {
+  border-left-color: var(--accent-primary);
+}
