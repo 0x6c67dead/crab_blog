@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Testing & Build
+coverage/
+*.tsbuildinfo
+
+# Environment
+.env
+.env*.local
+
+# Disallowed lockfiles (Yarn only)
+package-lock.json
+pnpm-lock.yaml
+
+# OS / Editor
+.DS_Store
+Thumbs.db
