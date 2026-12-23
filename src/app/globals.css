@@ -253,9 +253,15 @@ span[data-highlighted-line] {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-primary);
+  color: var(--accent-primary);
   margin-top: 0 !important;
   margin-bottom: 0.45rem !important;
+}
+
+.markdown-alert-title svg {
+  fill: currentColor;
+  color: var(--accent-primary);
+  flex-shrink: 0;
 }
 
 .markdown-alert p:last-child {
