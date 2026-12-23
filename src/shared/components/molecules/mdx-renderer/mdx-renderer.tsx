@@ -7,12 +7,22 @@ type DivProps = ComponentPropsWithoutRef<"div"> & {
   "data-mermaid-chart"?: string;
 };
 
+type TableProps = ComponentPropsWithoutRef<"table">;
+
 function MdxDiv(props: DivProps) {
   const mermaidChart = props["data-mermaid-chart"];
   if (typeof mermaidChart === "string" && mermaidChart.length > 0) {
     return <MermaidDiagram chart={mermaidChart} />;
   }
   return <div {...props} />;
+}
+
+function MdxTable(props: TableProps) {
+  return (
+    <div className="my-6 w-full overflow-x-auto">
+      <table {...props} />
+    </div>
+  );
 }
 
 export interface MdxRendererProps {
@@ -28,6 +38,7 @@ export async function MdxRenderer({ source }: MdxRendererProps) {
         components={{
           div: MdxDiv as unknown as React.ComponentType<Record<string, unknown>>,
           img: ArticleImage as unknown as React.ComponentType<Record<string, unknown>>,
+          table: MdxTable as unknown as React.ComponentType<Record<string, unknown>>,
         }}
       />
     </div>

@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Séries & Trilhas",
   description:
     "Jornadas técnicas organizadas em capítulos sequenciais de projeto e estudo.",
+  alternates: { canonical: "/series" },
 };
 
 export default function SeriesListPage() {

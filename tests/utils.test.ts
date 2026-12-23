@@ -9,6 +9,115 @@ import {
 import { calculateReadingTime } from "@/shared/utils/reading-time.utils";
 import { toSlug } from "@/shared/utils/slug.utils";
 import { escapeXml } from "@/shared/utils/xml.utils";
+import {
+  buildArticleJsonLd,
+  buildCanonicalUrl,
+  buildWebsiteJsonLd,
+} from "@/shared/utils/seo.utils";
+import type { ContentItem } from "@/shared/types/content.types";
+
+const SEO_SITE = "https://crabblog.dev";
+
+function makeSeoItem(overrides: Partial<ContentItem["frontmatter"]> = {}): ContentItem {
+  return {
+    slug: "meu-post",
+    kind: "post",
+    href: "/posts/meu-post",
+    filePath: "/tmp/meu-post.mdx",
+    body: "Corpo",
+    rawContent: "Corpo",
+    wordCount: 1,
+    readingTimeMinutes: 1,
+    headings: [],
+    outboundSlugs: [],
+    backlinks: [],
+    frontmatter: {
+      title: "Meu Post",
+      summary: "Resumo valido do post para SEO.",
+      publishedAt: "2026-12-20",
+      pillar: "dev",
+      template: "til",
+      tags: ["dev", "seo"],
+      draft: false,
+      locale: "pt-br",
+      related: [],
+      ...overrides,
+    } as ContentItem["frontmatter"],
+  };
+}
+
+describe("seo.utils", () => {
+  it("buildCanonicalUrl monta URLs canônicas normalizando barras", () => {
+    expect(buildCanonicalUrl(`${SEO_SITE}/`, "/")).toBe(`${SEO_SITE}/`);
+    expect(buildCanonicalUrl(SEO_SITE, "/posts/meu-post")).toBe(
+      `${SEO_SITE}/posts/meu-post`,
+    );
+    expect(buildCanonicalUrl(SEO_SITE, "/posts/")).toBe(`${SEO_SITE}/posts`);
+    expect(buildCanonicalUrl(SEO_SITE, `/${"a".repeat(299)}`)).toBe(
+      `${SEO_SITE}/${"a".repeat(299)}`,
+    );
+  });
+
+  it("buildCanonicalUrl rejeita ausência, tipos errados, paths inválidos e acima do máximo", () => {
+    for (const badPath of [
+      undefined,
+      null,
+      "",
+      "   ",
+      "posts/sem-barra",
+      "/../etc",
+      "/com espaco",
+      `/${"a".repeat(300)}`,
+      123,
+      -1,
+      1.5,
+      true,
+      false,
+      {},
+      [],
+    ]) {
+      expect(() => buildCanonicalUrl(SEO_SITE, badPath)).toThrow();
+    }
+    for (const badUrl of [undefined, null, "", "ftp://x.com", "nao-url", 42, true, {}, []]) {
+      expect(() => buildCanonicalUrl(badUrl, "/")).toThrow();
+    }
+  });
+
+  it("buildWebsiteJsonLd gera Schema WebSite válido e rejeita URLs inválidas", () => {
+    const jsonLd = buildWebsiteJsonLd(SEO_SITE);
+    expect(jsonLd["@type"]).toBe("WebSite");
+    expect(jsonLd.url).toBe(`${SEO_SITE}/`);
+    expect(jsonLd.inLanguage).toBe("pt-BR");
+
+    for (const badUrl of [undefined, null, "", "ftp://x.com", -1, 1.5, false, {}, []]) {
+      expect(() => buildWebsiteJsonLd(badUrl)).toThrow();
+    }
+  });
+
+  it("buildArticleJsonLd gera BlogPosting com dateModified, locale e keywords", () => {
+    const jsonLd = buildArticleJsonLd(makeSeoItem(), SEO_SITE);
+    expect(jsonLd["@type"]).toBe("BlogPosting");
+    expect(jsonLd.url).toBe(`${SEO_SITE}/posts/meu-post`);
+    expect(jsonLd.datePublished).toBe("2026-12-20");
+    expect(jsonLd.dateModified).toBe("2026-12-20");
+    expect(jsonLd.keywords).toBe("dev, seo");
+    expect(jsonLd.inLanguage).toBe("pt-BR");
+
+    const updated = buildArticleJsonLd(
+      makeSeoItem({ updatedAt: "2026-12-22", locale: "en" }),
+      SEO_SITE,
+    );
+    expect(updated.dateModified).toBe("2026-12-22");
+    expect(updated.inLanguage).toBe("en");
+  });
+
+  it("buildArticleJsonLd rejeita itens ausentes, malformados e tipos errados", () => {
+    for (const badItem of [undefined, null, "", 0, -1, 1.5, true, false, {}, [], { href: 1 }]) {
+      expect(() => buildArticleJsonLd(badItem, SEO_SITE)).toThrow();
+    }
+    expect(() => buildArticleJsonLd(makeSeoItem(), "ftp://x.com")).toThrow();
+  });
+});
 
 describe("toSlug", () => {
   it("normaliza acentos PT-BR, espaços e símbolos em kebab-case", () => {

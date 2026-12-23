@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Timeline Cronológica",
   description:
     "Linha do tempo completa conectando artigos técnicos, post-mortems, write-ups e notas TIL em ordem cronológica.",
+  alternates: { canonical: "/timeline" },
 };
 
 export default function TimelinePage() {

@@ -84,6 +84,7 @@ body {
   color: var(--text-primary);
   line-height: 1.82;
   font-size: 1.075rem;
+  overflow-wrap: break-word;
 }
 
 .crab-prose h1,

@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "TIL — Notas Rápidas & Devlog",
   description:
     "Aprendizados técnicos curtos e diretos registrados no dia a dia para consulta rápida e revisão.",
+  alternates: { canonical: "/til" },
 };
 
 export default function TilListPage() {

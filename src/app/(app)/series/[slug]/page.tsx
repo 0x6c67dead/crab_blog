@@ -27,6 +27,7 @@ export async function generateMetadata({
   return {
     title: series.definition.title,
     description: series.definition.description,
+    alternates: { canonical: `/series/${series.definition.slug}` },
   };
 }
 

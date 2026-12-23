@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Artigos",
   description:
     "Deep dives, post-mortems, write-ups de cybersegurança e decisões de arquitetura.",
+  alternates: { canonical: "/posts" },
 };
 
 export default function PostsPage() {

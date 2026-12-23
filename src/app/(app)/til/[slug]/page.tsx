@@ -14,6 +14,9 @@ import { MdxRenderer } from "@/shared/components/molecules/mdx-renderer/mdx-rend
 import { PostEngagement } from "@/shared/components/organisms/post-engagement/post-engagement";
 import type { BacklinkRef } from "@/shared/types/content.types";
 import { formatDatePtBr } from "@/shared/utils/date.utils";
+import { buildArticleJsonLd } from "@/shared/utils/seo.utils";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export function generateStaticParams() {
   return loadTils().map((til) => ({ slug: til.slug }));
@@ -30,9 +33,29 @@ export async function generateMetadata({
     return { title: "Nota TIL não encontrada" };
   }
 
+  const title = `TIL: ${til.frontmatter.title}`;
+
   return {
-    title: `TIL: ${til.frontmatter.title}`,
+    title,
     description: til.frontmatter.summary,
+    keywords: til.frontmatter.tags,
+    alternates: { canonical: til.href },
+    openGraph: {
+      title,
+      description: til.frontmatter.summary,
+      type: "article",
+      url: til.href,
+      locale: "pt_BR",
+      siteName: "crab_blog",
+      publishedTime: til.frontmatter.publishedAt,
+      modifiedTime: til.frontmatter.updatedAt ?? til.frontmatter.publishedAt,
+      tags: til.frontmatter.tags,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: til.frontmatter.summary,
+    },
   };
 }
 
@@ -61,8 +84,14 @@ export default async function TilDetailPage({
       href: item.href,
     }));
 
+  const articleJsonLd = buildArticleJsonLd(til, SITE_URL);
+
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className="mx-auto w-full max-w-3xl">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <Link
         href="/til"
         className="mb-8 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-primary"
@@ -84,7 +113,7 @@ export default async function TilDetailPage({
           </span>
         </div>
 
-        <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-text-primary sm:text-4xl">
+        <h1 className="text-2xl font-bold leading-[1.15] tracking-tight text-text-primary sm:text-3xl md:text-4xl">
           {til.frontmatter.title}
         </h1>
       </header>

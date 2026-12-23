@@ -10,14 +10,21 @@ import { PostCard } from "@/shared/components/molecules/post-card/post-card";
 import { SeriesCard } from "@/shared/components/molecules/series-card/series-card";
 import { TilCard } from "@/shared/components/molecules/til-card/til-card";
 import { PILLARS } from "@/shared/schemas/content.schema";
+import { buildWebsiteJsonLd } from "@/shared/utils/seo.utils";
 
 export default function HomePage() {
   const posts = loadPosts();
   const tils = loadTils();
   const series = loadAllSeries();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const websiteJsonLd = buildWebsiteJsonLd(siteUrl);
 
   return (
     <div className="space-y-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
       <section className="rounded-sm border border-border-subtle bg-bg-surface/50 p-6 sm:p-8">
         <p className="text-xs uppercase tracking-widest text-accent-primary">
           Caderno Público de Engenharia

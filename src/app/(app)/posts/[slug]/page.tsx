@@ -17,6 +17,9 @@ import { TableOfContents } from "@/shared/components/molecules/table-of-contents
 import { PostEngagement } from "@/shared/components/organisms/post-engagement/post-engagement";
 import type { BacklinkRef } from "@/shared/types/content.types";
 import { formatDatePtBr } from "@/shared/utils/date.utils";
+import { buildArticleJsonLd } from "@/shared/utils/seo.utils";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export function generateStaticParams() {
   return loadPosts().map((post) => ({ slug: post.slug }));
@@ -36,12 +39,23 @@ export async function generateMetadata({
   return {
     title: post.frontmatter.title,
     description: post.frontmatter.summary,
+    keywords: post.frontmatter.tags,
+    alternates: { canonical: post.href },
     openGraph: {
       title: post.frontmatter.title,
       description: post.frontmatter.summary,
       type: "article",
+      url: post.href,
+      locale: "pt_BR",
+      siteName: "crab_blog",
       publishedTime: post.frontmatter.publishedAt,
+      modifiedTime: post.frontmatter.updatedAt ?? post.frontmatter.publishedAt,
       tags: post.frontmatter.tags,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.frontmatter.title,
+      description: post.frontmatter.summary,
     },
   };
 }
@@ -75,9 +89,16 @@ export default async function PostDetailPage({
       href: item.href,
     }));
 
+  const articleJsonLd = buildArticleJsonLd(post, SITE_URL);
+
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_210px]">
-      <article className="min-w-0">
+    <div className="relative">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+
+      <article className="mx-auto w-full max-w-3xl">
         <Link
           href="/posts"
           className="mb-8 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-primary"
@@ -109,7 +130,7 @@ export default async function PostDetailPage({
             ) : null}
           </div>
 
-          <h1 className="text-4xl font-bold leading-[1.15] tracking-tight text-text-primary sm:text-5xl">
+          <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-text-primary sm:text-4xl md:text-5xl">
             {post.frontmatter.title}
           </h1>
         </header>
@@ -139,7 +160,7 @@ export default async function PostDetailPage({
         <PostEngagement slug={post.slug} />
       </article>
 
-      <aside className="min-w-0">
+      <aside className="hidden xl:absolute xl:inset-y-0 xl:left-[calc(50%+26rem)] xl:block xl:w-44 2xl:w-52">
         <TableOfContents headings={post.headings} />
       </aside>
     </div>

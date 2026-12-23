@@ -12,7 +12,7 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   return (
     <nav
       aria-label="Sumário do artigo"
-      className="sticky top-24 hidden max-h-[calc(100vh-8rem)] overflow-y-auto lg:block"
+      className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto"
     >
       <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
         Neste artigo

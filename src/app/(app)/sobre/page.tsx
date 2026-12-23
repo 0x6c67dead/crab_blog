@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Sobre",
   description:
     "Propósito do crab_blog, metodologia de escrita técnica em modelos e decisões de arquitetura.",
+  alternates: { canonical: "/sobre" },
 };
 
 export default function SobrePage() {
