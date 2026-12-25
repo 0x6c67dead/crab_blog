@@ -13,7 +13,7 @@ O blog precisa transmitir maturidade técnica imediata para pares de engenharia 
 2. **Sistema tipográfico em 3 papéis**:
    - **Leitura longa (`--font-reading`)**: `Literata` (serifa variável projetada para leitura digital prolongada) como padrão, com seletor ao vivo na interface permitindo testar `Literata`, `Georgia` e `Sans`.
    - **Interface (`--font-sans`)**: `Geist` para navegação, cards e títulos.
-   - **Metadados e código (`--font-mono`)**: `JetBrains Mono` para blocos Shiki, datas da timeline, badges e caminhos técnicos.
+   - **Metadados e código (`--font-mono`)**: `Fira Code` para blocos Shiki, datas da timeline, badges e caminhos técnicos.
 3. **Paleta 100% em variáveis CSS semânticas**: Todas as cores de fundo, superfície, texto, borda e destaque (`--bg-*`, `--text-*`, `--border-*`, `--accent-*`) ficam centralizadas em `src/app/globals.css`, permitindo ajustar e testar temas visuais sem tocar nos componentes.
 
 ## Alternativas Descartadas
