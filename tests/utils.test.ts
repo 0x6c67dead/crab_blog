@@ -7,6 +7,7 @@ import {
   extractLocalImagePaths,
 } from "@/shared/utils/markdown.utils";
 import { calculateReadingTime } from "@/shared/utils/reading-time.utils";
+import { buildDuckDuckGoSearchUrl } from "@/shared/utils/search.utils";
 import { toSlug } from "@/shared/utils/slug.utils";
 import { escapeXml } from "@/shared/utils/xml.utils";
 import {
@@ -21,7 +22,6 @@ const SEO_SITE = "https://crabblog.dev";
 function makeSeoItem(overrides: Partial<ContentItem["frontmatter"]> = {}): ContentItem {
   return {
     slug: "meu-post",
-    kind: "post",
     href: "/posts/meu-post",
     filePath: "/tmp/meu-post.mdx",
     body: "Corpo",
@@ -36,7 +36,8 @@ function makeSeoItem(overrides: Partial<ContentItem["frontmatter"]> = {}): Conte
       summary: "Resumo valido do post para SEO.",
       publishedAt: "2026-12-20",
       pillar: "dev",
-      template: "til",
+      template: "deep-dive",
+      level: "intermediario",
       tags: ["dev", "seo"],
       draft: false,
       locale: "pt-br",
@@ -227,16 +228,16 @@ describe("extractHeadings & extractInternalSlugs", () => {
     ]);
   });
 
-  it("extrai links internos de /posts e /til ignorando cercas de código e duplicatas", () => {
+  it("extrai links internos de /posts ignorando cercas de código e duplicatas", () => {
     const md = [
-      "Leia [post](/posts/meu-post#secao) e [til](/til/minha-nota).",
+      "Leia [post](/posts/meu-post#secao) e [outro](/posts/outro-artigo).",
       "Link repetido [post](/posts/meu-post) e externo [site](https://example.com).",
       "```md",
       "[ignorado](/posts/dentro-de-codigo)",
       "```",
     ].join("\n");
 
-    expect(extractInternalSlugs(md)).toEqual(["meu-post", "minha-nota"]);
+    expect(extractInternalSlugs(md)).toEqual(["meu-post", "outro-artigo"]);
   });
 
   it("retorna vazio para string vazia e rejeita tipos errados ou texto acima do máximo", () => {
@@ -259,7 +260,7 @@ describe("extractLocalImagePaths", () => {
     const md = [
       '![Diagrama](/images/posts/arquitetura.png "Legenda legal")',
       "![Repetida](/images/posts/arquitetura.png?v=2)",
-      "![TIL](/images/til/fluxo.webp)",
+      "![Diagrama 2](/images/posts/fluxo.webp)",
       "![Externa](https://cdn.example.com/img.png)",
       "![Traversal](/images/../etc/passwd)",
       '<!-- ![Comentada](/images/posts/comentada.png "Ignorada") -->',
@@ -270,7 +271,7 @@ describe("extractLocalImagePaths", () => {
 
     expect(extractLocalImagePaths(md)).toEqual([
       "/images/posts/arquitetura.png",
-      "/images/til/fluxo.webp",
+      "/images/posts/fluxo.webp",
     ]);
   });
 
@@ -343,6 +344,66 @@ describe("escapeXml", () => {
 
     for (const invalid of [undefined, null, 123, -1, 1.5, true, false, {}, []]) {
       expect(() => escapeXml(invalid)).toThrow();
+    }
+  });
+});
+
+describe("buildDuckDuckGoSearchUrl", () => {
+  it("monta URL de busca com site:<domínio> para URLs públicas e omite site: em localhost ou ausente", () => {
+    expect(buildDuckDuckGoSearchUrl("k3s ansible", "https://crabblog.dev/")).toBe(
+      "https://duckduckgo.com/?q=site%3Acrabblog.dev+k3s+ansible",
+    );
+    expect(buildDuckDuckGoSearchUrl("  hardening ssh  ", "https://blog.crab.dev:8443/posts")).toBe(
+      "https://duckduckgo.com/?q=site%3Ablog.crab.dev+hardening+ssh",
+    );
+    expect(buildDuckDuckGoSearchUrl("mdx", "http://localhost:3000")).toBe(
+      "https://duckduckgo.com/?q=mdx",
+    );
+    expect(buildDuckDuckGoSearchUrl("mdx", "http://127.0.0.1:3000")).toBe(
+      "https://duckduckgo.com/?q=mdx",
+    );
+    expect(buildDuckDuckGoSearchUrl("mdx")).toBe(
+      "https://duckduckgo.com/?q=mdx",
+    );
+    expect(
+      buildDuckDuckGoSearchUrl("a".repeat(CONTENT_LIMITS.QUERY_MAX), "https://crabblog.dev"),
+    ).toContain("site%3Acrabblog.dev+");
+  });
+
+  it("rejeita termos vazios, acima do limite, tipos incorretos e URLs inválidas", () => {
+    for (const badQuery of [
+      undefined,
+      null,
+      "",
+      "   ",
+      "a".repeat(CONTENT_LIMITS.QUERY_MAX + 1),
+      0,
+      -1,
+      1.5,
+      true,
+      false,
+      {},
+      [],
+    ]) {
+      expect(() => buildDuckDuckGoSearchUrl(badQuery, "https://crabblog.dev")).toThrow();
+    }
+
+    for (const badSiteUrl of [
+      null,
+      "",
+      "   ",
+      "not-a-url",
+      "ftp://crabblog.dev",
+      `https://crabblog.dev/${"a".repeat(300)}`,
+      123,
+      -1,
+      1.5,
+      true,
+      false,
+      {},
+      [],
+    ]) {
+      expect(() => buildDuckDuckGoSearchUrl("k3s", badSiteUrl)).toThrow();
     }
   });
 });

@@ -5,8 +5,6 @@ import {
   ContentFrontmatterSchema,
   IsoDateSchema,
   ScaffoldInputSchema,
-  SearchQuerySchema,
-  SeriesDefinitionSchema,
   SlugSchema,
   TagSchema,
   isValidCalendarDate,
@@ -34,7 +32,18 @@ describe("IsoDateSchema & isValidCalendarDate", () => {
   });
 
   it("rejeita ausência de dados e tipos incorretos", () => {
-    for (const invalid of [undefined, null, "", "   ", 20261222, true, false, {}, [], new Date()]) {
+    for (const invalid of [
+      undefined,
+      null,
+      "",
+      "   ",
+      20261222,
+      true,
+      false,
+      {},
+      [],
+      new Date(),
+    ]) {
       expect(IsoDateSchema.safeParse(invalid).success).toBe(false);
     }
   });
@@ -71,7 +80,21 @@ describe("SlugSchema & TagSchema", () => {
   });
 
   it("rejeita ausência de dados, tipos errados e formatos inválidos", () => {
-    for (const invalid of [undefined, null, "", "   ", "Slug Maiusculo", "com espaço", "a--b", "-abc", 123, true, false, {}, []]) {
+    for (const invalid of [
+      undefined,
+      null,
+      "",
+      "   ",
+      "Slug Maiusculo",
+      "com espaço",
+      "a--b",
+      "-abc",
+      123,
+      true,
+      false,
+      {},
+      [],
+    ]) {
       expect(SlugSchema.safeParse(invalid).success).toBe(false);
       expect(TagSchema.safeParse(invalid).success).toBe(false);
     }
@@ -79,7 +102,7 @@ describe("SlugSchema & TagSchema", () => {
 });
 
 describe("ContentFrontmatterSchema", () => {
-  it("valida todos os 5 templates com campos específicos", () => {
+  it("valida todos os 4 templates de artigo com campos específicos", () => {
     expect(
       ContentFrontmatterSchema.safeParse(
         makeValidFrontmatter({ template: "deep-dive", level: "avancado" }),
@@ -112,7 +135,7 @@ describe("ContentFrontmatterSchema", () => {
       ContentFrontmatterSchema.safeParse(
         makeValidFrontmatter({ template: "til" }),
       ).success,
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it("rejeita ausência total de dados e tipos errados na raiz", () => {
@@ -198,61 +221,6 @@ describe("ContentFrontmatterSchema", () => {
     ).toBe(false);
   });
 
-  it("valida inteiros adversariais em seriesOrder e consistência com series", () => {
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({
-          series: "minha-serie",
-          seriesOrder: CONTENT_LIMITS.SERIES_ORDER_MIN,
-        }),
-      ).success,
-    ).toBe(true);
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({
-          series: "minha-serie",
-          seriesOrder: CONTENT_LIMITS.SERIES_ORDER_MAX,
-        }),
-      ).success,
-    ).toBe(true);
-
-    // series sem seriesOrder e vice-versa
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({ series: "minha-serie" }),
-      ).success,
-    ).toBe(false);
-    expect(
-      ContentFrontmatterSchema.safeParse(
-        makeValidFrontmatter({ seriesOrder: 1 }),
-      ).success,
-    ).toBe(false);
-
-    for (const badOrder of [
-      0,
-      -1,
-      -999,
-      1.5,
-      0.01,
-      CONTENT_LIMITS.SERIES_ORDER_MAX + 1,
-      true,
-      false,
-      "1",
-      NaN,
-      Infinity,
-      -Infinity,
-      null,
-      {},
-      [],
-    ]) {
-      expect(
-        ContentFrontmatterSchema.safeParse(
-          makeValidFrontmatter({ series: "minha-serie", seriesOrder: badOrder }),
-        ).success,
-      ).toBe(false);
-    }
-  });
-
   it("rejeita tipos errados em draft, pillar, template e updatedAt anterior a publishedAt", () => {
     for (const badDraft of ["true", "false", 1, 0, null, {}, []]) {
       expect(
@@ -278,34 +246,8 @@ describe("ContentFrontmatterSchema", () => {
   });
 });
 
-describe("SeriesDefinitionSchema, CatalogFilterSchema, ScaffoldInputSchema & SearchQuerySchema", () => {
-  it("valida SeriesDefinitionSchema com limites e rejeita entradas inválidas", () => {
-    expect(
-      SeriesDefinitionSchema.safeParse({
-        slug: "trilha-k3s",
-        title: "Trilha k3s",
-        description: "Descrição válida da série técnica.",
-        pillar: "devops",
-        status: "em-andamento",
-      }).success,
-    ).toBe(true);
-
-    expect(
-      SeriesDefinitionSchema.safeParse({
-        slug: "trilha-k3s",
-        title: "a".repeat(CONTENT_LIMITS.SERIES_TITLE_MAX + 1),
-        description: "Descrição válida da série técnica.",
-        pillar: "devops",
-        status: "em-andamento",
-      }).success,
-    ).toBe(false);
-
-    for (const invalid of [undefined, null, {}, "", 123, true]) {
-      expect(SeriesDefinitionSchema.safeParse(invalid).success).toBe(false);
-    }
-  });
-
-  it("testa fronteiras de limit e query em CatalogFilterSchema e SearchQuerySchema", () => {
+describe("CatalogFilterSchema & ScaffoldInputSchema", () => {
+  it("testa fronteiras de limit e query em CatalogFilterSchema", () => {
     expect(CatalogFilterSchema.safeParse({}).success).toBe(true);
     expect(
       CatalogFilterSchema.safeParse({
@@ -343,17 +285,10 @@ describe("SeriesDefinitionSchema, CatalogFilterSchema, ScaffoldInputSchema & Sea
       [],
     ]) {
       expect(CatalogFilterSchema.safeParse({ limit: badLimit }).success).toBe(false);
-      expect(
-        SearchQuerySchema.safeParse({ query: "k3s", limit: badLimit }).success,
-      ).toBe(false);
-    }
-
-    for (const badQuery of [undefined, null, 123, true, false, {}, []]) {
-      expect(SearchQuerySchema.safeParse({ query: badQuery }).success).toBe(false);
     }
   });
 
-  it("valida ScaffoldInputSchema e rejeita seriesOrder inválido", () => {
+  it("valida ScaffoldInputSchema e rejeita entradas inválidas", () => {
     expect(
       ScaffoldInputSchema.safeParse({
         title: "Novo Artigo Técnico",
@@ -362,33 +297,15 @@ describe("SeriesDefinitionSchema, CatalogFilterSchema, ScaffoldInputSchema & Sea
       }).success,
     ).toBe(true);
 
-    expect(
-      ScaffoldInputSchema.safeParse({
-        title: "Novo Artigo Técnico",
-        template: "writeup",
-        pillar: "cybersec",
-        series: "minha-serie",
-        seriesOrder: -2,
-      }).success,
-    ).toBe(false);
+    for (const invalid of [undefined, null, {}, "", 123, true, []]) {
+      expect(ScaffoldInputSchema.safeParse(invalid).success).toBe(false);
+    }
 
     expect(
       ScaffoldInputSchema.safeParse({
         title: "Novo Artigo Técnico",
-        template: "writeup",
+        template: "til",
         pillar: "cybersec",
-        series: "minha-serie",
-        seriesOrder: 1.5,
-      }).success,
-    ).toBe(false);
-
-    expect(
-      ScaffoldInputSchema.safeParse({
-        title: "Novo Artigo Técnico",
-        template: "writeup",
-        pillar: "cybersec",
-        series: "minha-serie",
-        seriesOrder: true,
       }).success,
     ).toBe(false);
   });
