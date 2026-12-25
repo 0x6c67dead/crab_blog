@@ -8,7 +8,7 @@ import { TimelineFeed } from "@/shared/components/organisms/timeline-feed/timeli
 export const metadata: Metadata = {
   title: "Timeline Cronológica",
   description:
-    "Linha do tempo completa conectando artigos técnicos, post-mortems, write-ups e notas TIL em ordem cronológica.",
+    "Linha do tempo completa de artigos técnicos, post-mortems, write-ups e RFCs em ordem cronológica.",
   alternates: { canonical: "/timeline" },
 };
 
@@ -27,7 +27,7 @@ export default function TimelinePage() {
         </h1>
         <p className="max-w-2xl text-sm text-text-secondary">
           Registro temporal unificado de estudos profundos, investigações de
-          incidentes, write-ups e aprendizados rápidos para acompanhar minha
+          incidentes, write-ups e decisões arquiteturais para acompanhar minha
           evolução técnica.
         </p>
       </header>

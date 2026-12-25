@@ -18,14 +18,14 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <Link href="/sobre" className="hover:text-text-primary">
-            Sobre
+          <Link href="/" className="hover:text-text-primary">
+            Blog
           </Link>
           <Link href="/timeline" className="hover:text-text-primary">
             Timeline
           </Link>
-          <Link href="/series" className="hover:text-text-primary">
-            Séries
+          <Link href="/sobre" className="hover:text-text-primary">
+            Sobre
           </Link>
           <a
             href="https://github.com/0x6c67dead"

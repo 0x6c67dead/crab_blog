@@ -22,7 +22,7 @@ function main(): void {
 
   if (!args.title || !args.template || !args.pillar) {
     console.error(
-      'Uso: yarn content:new --template <deep-dive|post-mortem|writeup|rfc-adr|til> --pillar <dev|devops|cybersec|arquitetura> --title "Título do Conteúdo" [--tags "tag1,tag2"] [--series "slug-serie" --seriesOrder 1]',
+      'Uso: yarn content:new --template <deep-dive|post-mortem|writeup|rfc-adr> --pillar <dev|devops|cybersec|arquitetura> --title "Título do Artigo" [--tags "tag1,tag2"]',
     );
     process.exit(1);
   }
@@ -34,20 +34,15 @@ function main(): void {
         .filter(Boolean)
     : undefined;
 
-  const seriesOrder =
-    args.seriesOrder !== undefined ? Number(args.seriesOrder) : undefined;
-
   const created = writeNewContent({
     title: args.title,
     template: args.template,
     pillar: args.pillar,
     tags,
     publishedAt: args.date,
-    series: args.series,
-    seriesOrder,
   });
 
-  console.log(`Conteúdo criado com sucesso: ${created.relativePath}`);
+  console.log(`Artigo criado com sucesso: ${created.relativePath}`);
 }
 
 main();

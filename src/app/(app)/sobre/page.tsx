@@ -51,16 +51,16 @@ export default function SobrePage() {
         <h2>Arquitetura Aberta e Portável</h2>
         <p>
           Todo artigo é escrito em <strong>Markdown/GFM canônico</strong>{" "}
-          versionado no Git, compilado estaticamente (SSG) com Next.js
-          standalone pronto para migração futura para <code>k3s</code>, e
+          versionado no Git, compilado estaticamente (<code>output: &quot;export&quot;</code>)
+          com Next.js para rodar leve em servidor estático (Nginx/Caddy) e
           preparado para evoluir comentários e reações nativos com{" "}
           <strong>Prisma + PostgreSQL</strong> na Fase 2.
         </p>
 
         <p>
           Explore a{" "}
-          <Link href="/timeline">linha do tempo cronológica</Link> ou leia o
-          primeiro artigo da série{" "}
+          <Link href="/timeline">linha do tempo cronológica</Link> ou comece
+          pelo artigo{" "}
           <Link href="/posts/arquitetura-estatica-git-first-crab-blog">
             Por que comecei o crab_blog sem banco de dados
           </Link>

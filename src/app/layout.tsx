@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { JetBrains_Mono, Literata } from "next/font/google";
+import { Fira_Code, Literata } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/shared/providers/theme-provider/theme-provider";
 
@@ -10,9 +10,9 @@ const literata = Literata({
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const firaCode = Fira_Code({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-fira-code",
   display: "swap",
 });
 
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="pt-BR"
       suppressHydrationWarning
-      className={`${literata.variable} ${jetbrainsMono.variable}`}
+      className={`${literata.variable} ${firaCode.variable}`}
     >
       <body className="min-h-screen bg-bg-primary text-text-primary antialiased">
         <ThemeProvider>{children}</ThemeProvider>

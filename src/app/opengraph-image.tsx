@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { CRAB_LOGO_PATH } from "@/shared/components/atoms/crab-logo/crab-logo";
 
+export const dynamic = "force-static";
 export const alt = "crab_blog — Dev, DevOps & Cybersegurança";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -67,7 +68,7 @@ export default function OpenGraphImage() {
             color: "#7d786f",
           }}
         >
-          <span>/posts · /til · /series · /timeline</span>
+          <span>Blog · Timeline · Sobre</span>
           <span>Markdown Git-First</span>
         </div>
       </div>

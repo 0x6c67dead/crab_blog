@@ -15,7 +15,7 @@ import type {
 } from "@/shared/types/content.types";
 
 const POST_TEMPLATES: Array<{
-  value: Exclude<ContentTemplate, "til">;
+  value: ContentTemplate;
   label: string;
 }> = [
   { value: "deep-dive", label: "Deep Dive" },
@@ -49,13 +49,24 @@ export function PostCatalog({ posts }: PostCatalogProps) {
     return parsed.success ? parsed.data : "";
   }, [searchParams]);
 
+  const [prevUrlPillar, setPrevUrlPillar] = useState(urlPillar);
+  const [prevUrlTag, setPrevUrlTag] = useState(urlTag);
   const [pillarOverride, setPillarOverride] = useState<
     ContentPillar | "all" | null
   >(null);
   const [selectedTemplate, setSelectedTemplate] = useState<
-    Exclude<ContentTemplate, "til"> | "all"
+    ContentTemplate | "all"
   >("all");
   const [tagOverride, setTagOverride] = useState<string | null>(null);
+
+  if (urlPillar !== prevUrlPillar) {
+    setPrevUrlPillar(urlPillar);
+    setPillarOverride(null);
+  }
+  if (urlTag !== prevUrlTag) {
+    setPrevUrlTag(urlTag);
+    setTagOverride(null);
+  }
 
   const selectedPillar = pillarOverride ?? urlPillar;
   const selectedTag = tagOverride ?? urlTag;

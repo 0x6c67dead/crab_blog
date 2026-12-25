@@ -5,7 +5,6 @@ const TEMPLATE_LABELS: Record<ContentTemplate, string> = {
   "post-mortem": "Post-mortem",
   writeup: "Write-up",
   "rfc-adr": "RFC / ADR",
-  til: "TIL",
 };
 
 export interface TemplateBadgeProps {

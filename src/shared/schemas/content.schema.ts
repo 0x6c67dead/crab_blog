@@ -12,12 +12,6 @@ export const CONTENT_LIMITS = {
   TAGS_MIN: 1,
   TAGS_MAX: 12,
   RELATED_MAX: 20,
-  SERIES_ORDER_MIN: 1,
-  SERIES_ORDER_MAX: 200,
-  SERIES_TITLE_MIN: 4,
-  SERIES_TITLE_MAX: 140,
-  SERIES_DESC_MIN: 10,
-  SERIES_DESC_MAX: 400,
   ROOT_CAUSE_MIN: 4,
   ROOT_CAUSE_MAX: 200,
   TARGET_ENV_MIN: 2,
@@ -40,7 +34,6 @@ export const TEMPLATES = [
   "post-mortem",
   "writeup",
   "rfc-adr",
-  "til",
 ] as const;
 export const LOCALES = ["pt-br", "en"] as const;
 
@@ -119,13 +112,6 @@ const BaseFrontmatterSchema = z.object({
   draft: z.boolean().default(false),
   locale: LocaleSchema.default("pt-br"),
   translationKey: SlugSchema.optional(),
-  series: SlugSchema.optional(),
-  seriesOrder: z
-    .number()
-    .int()
-    .min(CONTENT_LIMITS.SERIES_ORDER_MIN)
-    .max(CONTENT_LIMITS.SERIES_ORDER_MAX)
-    .optional(),
   related: z.array(SlugSchema).max(CONTENT_LIMITS.RELATED_MAX).default([]),
 });
 
@@ -169,27 +155,10 @@ const RawFrontmatterUnionSchema = z.discriminatedUnion("template", [
       .enum(["proposto", "aceito", "substituido"])
       .default("aceito"),
   }),
-  BaseFrontmatterSchema.extend({
-    template: z.literal("til"),
-  }),
 ]);
 
 export const ContentFrontmatterSchema = RawFrontmatterUnionSchema.superRefine(
   (data, ctx) => {
-    if (data.series && data.seriesOrder === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["seriesOrder"],
-        message: "seriesOrder é obrigatório quando series estiver definido",
-      });
-    }
-    if (!data.series && data.seriesOrder !== undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["series"],
-        message: "series é obrigatório quando seriesOrder estiver definido",
-      });
-    }
     if (data.updatedAt && data.updatedAt < data.publishedAt) {
       ctx.addIssue({
         code: "custom",
@@ -199,22 +168,6 @@ export const ContentFrontmatterSchema = RawFrontmatterUnionSchema.superRefine(
     }
   },
 );
-
-export const SeriesDefinitionSchema = z.object({
-  slug: SlugSchema,
-  title: z
-    .string()
-    .trim()
-    .min(CONTENT_LIMITS.SERIES_TITLE_MIN)
-    .max(CONTENT_LIMITS.SERIES_TITLE_MAX),
-  description: z
-    .string()
-    .trim()
-    .min(CONTENT_LIMITS.SERIES_DESC_MIN)
-    .max(CONTENT_LIMITS.SERIES_DESC_MAX),
-  pillar: PillarSchema,
-  status: z.enum(["em-andamento", "concluida"]),
-});
 
 export const CatalogFilterSchema = z.object({
   pillar: PillarSchema.optional(),
@@ -243,36 +196,4 @@ export const ScaffoldInputSchema = z.object({
     .max(CONTENT_LIMITS.TAGS_MAX)
     .default(["aprendizado"]),
   publishedAt: IsoDateSchema.optional(),
-  series: SlugSchema.optional(),
-  seriesOrder: z
-    .number()
-    .int()
-    .min(CONTENT_LIMITS.SERIES_ORDER_MIN)
-    .max(CONTENT_LIMITS.SERIES_ORDER_MAX)
-    .optional(),
-}).superRefine((data, ctx) => {
-  if (data.series && data.seriesOrder === undefined) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["seriesOrder"],
-      message: "seriesOrder é obrigatório quando series estiver definido",
-    });
-  }
-  if (!data.series && data.seriesOrder !== undefined) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["series"],
-      message: "series é obrigatório quando seriesOrder estiver definido",
-    });
-  }
-});
-
-export const SearchQuerySchema = z.object({
-  query: z.string().trim().max(CONTENT_LIMITS.QUERY_MAX),
-  limit: z
-    .number()
-    .int()
-    .min(CONTENT_LIMITS.LIMIT_MIN)
-    .max(CONTENT_LIMITS.LIMIT_MAX)
-    .default(20),
 });

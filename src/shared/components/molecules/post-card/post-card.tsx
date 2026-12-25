@@ -45,7 +45,7 @@ export function PostCard({ item }: PostCardProps) {
 
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
         {item.frontmatter.tags.slice(0, 5).map((tag) => (
-          <TagPill key={tag} tag={tag} href={`/posts?tag=${tag}`} />
+          <TagPill key={tag} tag={tag} href={`/?tag=${tag}`} />
         ))}
       </div>
     </article>

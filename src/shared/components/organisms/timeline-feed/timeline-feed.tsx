@@ -6,7 +6,6 @@ import { PillarBadge } from "@/shared/components/atoms/pillar-badge/pillar-badge
 import { TemplateBadge } from "@/shared/components/atoms/template-badge/template-badge";
 import { PILLARS } from "@/shared/schemas/content.schema";
 import type {
-  ContentKind,
   ContentPillar,
   TimelineYearGroup,
 } from "@/shared/types/content.types";
@@ -20,7 +19,6 @@ export function TimelineFeed({ groups }: TimelineFeedProps) {
   const [selectedPillar, setSelectedPillar] = useState<ContentPillar | "all">(
     "all",
   );
-  const [selectedKind, setSelectedKind] = useState<ContentKind | "all">("all");
 
   const filteredGroups = useMemo(() => {
     return groups
@@ -36,69 +34,47 @@ export function TimelineFeed({ groups }: TimelineFeedProps) {
               ) {
                 return false;
               }
-              if (selectedKind !== "all" && item.kind !== selectedKind) {
-                return false;
-              }
               return true;
             }),
           }))
           .filter((monthGroup) => monthGroup.items.length > 0),
       }))
       .filter((yearGroup) => yearGroup.months.length > 0);
-  }, [groups, selectedPillar, selectedKind]);
+  }, [groups, selectedPillar]);
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border-subtle bg-bg-surface/50 p-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-sm border border-border-subtle bg-bg-surface/50 p-4">
+        <button
+          type="button"
+          onClick={() => setSelectedPillar("all")}
+          className={
+            selectedPillar === "all"
+              ? "rounded-sm border border-accent-primary bg-accent-subtle px-2.5 py-1 text-xs font-medium text-accent-foreground"
+              : "rounded-sm border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs text-text-secondary hover:border-border-strong hover:text-text-primary"
+          }
+        >
+          Todos pilares
+        </button>
+        {PILLARS.map((pillar) => (
           <button
+            key={pillar}
             type="button"
-            onClick={() => setSelectedPillar("all")}
+            onClick={() => setSelectedPillar(pillar)}
             className={
-              selectedPillar === "all"
-                ? "rounded-sm border border-accent-primary bg-accent-subtle px-2.5 py-1 text-xs font-medium text-accent-foreground"
-                : "rounded-sm border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs text-text-secondary hover:border-border-strong hover:text-text-primary"
+              selectedPillar === pillar
+                ? "rounded-sm border border-accent-primary bg-accent-subtle px-2.5 py-1 text-xs font-medium uppercase text-accent-foreground"
+                : "rounded-sm border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs uppercase text-text-secondary hover:border-border-strong hover:text-text-primary"
             }
           >
-            Todos pilares
+            {pillar}
           </button>
-          {PILLARS.map((pillar) => (
-            <button
-              key={pillar}
-              type="button"
-              onClick={() => setSelectedPillar(pillar)}
-              className={
-                selectedPillar === pillar
-                  ? "rounded-sm border border-accent-primary bg-accent-subtle px-2.5 py-1 text-xs font-medium uppercase text-accent-foreground"
-                  : "rounded-sm border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs uppercase text-text-secondary hover:border-border-strong hover:text-text-primary"
-              }
-            >
-              {pillar}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-1.5 text-xs">
-          {(["all", "post", "til"] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => setSelectedKind(kind)}
-              className={
-                selectedKind === kind
-                  ? "rounded-sm border border-accent-primary bg-accent-subtle px-2.5 py-1 font-medium text-accent-foreground"
-                  : "rounded-sm border border-border-subtle bg-bg-elevated px-2.5 py-1 text-text-secondary hover:border-border-strong hover:text-text-primary"
-              }
-            >
-              {kind === "all" ? "Tudo" : kind === "post" ? "Artigos" : "TILs"}
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
 
       {filteredGroups.length === 0 ? (
         <div className="rounded-sm border border-dashed border-border-strong p-10 text-center text-xs text-text-muted">
-          Nenhum registro encontrado nessa combinação.
+          Nenhum artigo encontrado nesse pilar.
         </div>
       ) : (
         <div className="space-y-10">

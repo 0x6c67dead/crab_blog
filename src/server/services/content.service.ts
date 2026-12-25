@@ -5,15 +5,11 @@ import { z } from "zod";
 import {
   CatalogFilterSchema,
   ContentFrontmatterSchema,
-  SeriesDefinitionSchema,
   SlugSchema,
 } from "@/shared/schemas/content.schema";
 import type {
   BacklinkRef,
   ContentItem,
-  ContentKind,
-  SeriesDefinition,
-  SeriesWithItems,
   TimelineYearGroup,
 } from "@/shared/types/content.types";
 import { extractYearMonth } from "@/shared/utils/date.utils";
@@ -25,7 +21,6 @@ import { calculateReadingTime } from "@/shared/utils/reading-time.utils";
 
 const DirPathSchema = z.string().trim().min(1).max(500);
 const IncludeDraftsSchema = z.boolean();
-const KindSchema = z.enum(["post", "til"]);
 
 export interface ContentLoadOptions {
   contentRootDir?: unknown;
@@ -49,7 +44,7 @@ function resolveOptions(options?: ContentLoadOptions): {
   return { contentRootDir, includeDrafts };
 }
 
-function readMdxDirectory(dirPath: string, kind: ContentKind): ContentItem[] {
+function readPostsDirectory(dirPath: string): ContentItem[] {
   if (!fs.existsSync(dirPath)) {
     return [];
   }
@@ -69,17 +64,6 @@ function readMdxDirectory(dirPath: string, kind: ContentKind): ContentItem[] {
     const parsed = matter(rawContent);
     const frontmatter = ContentFrontmatterSchema.parse(parsed.data);
 
-    if (kind === "til" && frontmatter.template !== "til") {
-      throw new Error(
-        `Arquivo em content/til deve usar template "til": ${entry.name}`,
-      );
-    }
-    if (kind === "post" && frontmatter.template === "til") {
-      throw new Error(
-        `Arquivo com template "til" deve ficar em content/til/: ${entry.name}`,
-      );
-    }
-
     const body = parsed.content.trim();
     const { words, minutes } = calculateReadingTime(body);
     const headings = extractHeadings(body);
@@ -88,12 +72,9 @@ function readMdxDirectory(dirPath: string, kind: ContentKind): ContentItem[] {
       new Set([...markdownSlugs, ...frontmatter.related]),
     ).filter((target) => target !== slug);
 
-    const href = kind === "post" ? `/posts/${slug}` : `/til/${slug}`;
-
     items.push({
       slug,
-      kind,
-      href,
+      href: `/posts/${slug}`,
       filePath,
       frontmatter,
       body,
@@ -128,7 +109,6 @@ function attachBacklinks(items: ContentItem[]): ContentItem[] {
 
       const ref: BacklinkRef = {
         slug: source.slug,
-        kind: source.kind,
         title: source.frontmatter.title,
         pillar: source.frontmatter.pillar,
         template: source.frontmatter.template,
@@ -162,111 +142,30 @@ function sortByDateDesc(items: ContentItem[]): ContentItem[] {
   });
 }
 
-export function loadAllContent(options?: ContentLoadOptions): ContentItem[] {
+export function loadPosts(options?: ContentLoadOptions): ContentItem[] {
   const { contentRootDir, includeDrafts } = resolveOptions(options);
-  const posts = readMdxDirectory(path.join(contentRootDir, "posts"), "post");
-  const tils = readMdxDirectory(path.join(contentRootDir, "til"), "til");
-
-  const combined = [...posts, ...tils].filter((item) =>
-    includeDrafts ? true : !item.frontmatter.draft,
+  const posts = readPostsDirectory(path.join(contentRootDir, "posts")).filter(
+    (item) => (includeDrafts ? true : !item.frontmatter.draft),
   );
 
-  return sortByDateDesc(attachBacklinks(combined));
+  return sortByDateDesc(attachBacklinks(posts));
 }
 
-export function loadPosts(options?: ContentLoadOptions): ContentItem[] {
-  return loadAllContent(options).filter((item) => item.kind === "post");
+export function loadAllContent(options?: ContentLoadOptions): ContentItem[] {
+  return loadPosts(options);
 }
 
-export function loadTils(options?: ContentLoadOptions): ContentItem[] {
-  return loadAllContent(options).filter((item) => item.kind === "til");
-}
-
-export function getContentBySlug(
-  kind: unknown,
+export function getPostBySlug(
   slug: unknown,
   options?: ContentLoadOptions,
 ): ContentItem | null {
-  const validKind = KindSchema.parse(kind);
   const validSlug = SlugSchema.safeParse(slug);
   if (!validSlug.success) {
     return null;
   }
 
-  const all = loadAllContent(options);
-  return (
-    all.find(
-      (item) => item.kind === validKind && item.slug === validSlug.data,
-    ) ?? null
-  );
-}
-
-export function loadSeriesDefinitions(
-  contentRootDir?: unknown,
-): SeriesDefinition[] {
-  const root =
-    contentRootDir === undefined
-      ? path.join(process.cwd(), "content")
-      : DirPathSchema.parse(contentRootDir);
-
-  const seriesDir = path.join(root, "series");
-  if (!fs.existsSync(seriesDir)) {
-    return [];
-  }
-
-  const entries = fs
-    .readdirSync(seriesDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  const definitions: SeriesDefinition[] = [];
-  const seen = new Set<string>();
-
-  for (const entry of entries) {
-    const raw = fs.readFileSync(path.join(seriesDir, entry.name), "utf-8");
-    const parsedJson: unknown = JSON.parse(raw);
-    const definition = SeriesDefinitionSchema.parse(parsedJson);
-
-    if (seen.has(definition.slug)) {
-      throw new Error(`Slug de série duplicado: "${definition.slug}"`);
-    }
-    seen.add(definition.slug);
-    definitions.push(definition);
-  }
-
-  return definitions;
-}
-
-export function loadAllSeries(options?: ContentLoadOptions): SeriesWithItems[] {
-  const { contentRootDir, includeDrafts } = resolveOptions(options);
-  const definitions = loadSeriesDefinitions(contentRootDir);
-  const allItems = loadAllContent({ contentRootDir, includeDrafts });
-
-  return definitions.map((definition) => {
-    const items = allItems
-      .filter((item) => item.frontmatter.series === definition.slug)
-      .sort(
-        (a, b) =>
-          (a.frontmatter.seriesOrder ?? Number.MAX_SAFE_INTEGER) -
-          (b.frontmatter.seriesOrder ?? Number.MAX_SAFE_INTEGER),
-      );
-    return { definition, items };
-  });
-}
-
-export function getSeriesBySlug(
-  slug: unknown,
-  options?: ContentLoadOptions,
-): SeriesWithItems | null {
-  const validSlug = SlugSchema.safeParse(slug);
-  if (!validSlug.success) {
-    return null;
-  }
-
-  const allSeries = loadAllSeries(options);
-  return (
-    allSeries.find((entry) => entry.definition.slug === validSlug.data) ?? null
-  );
+  const posts = loadPosts(options);
+  return posts.find((item) => item.slug === validSlug.data) ?? null;
 }
 
 export function filterContentItems(
@@ -321,7 +220,10 @@ export function buildTimelineGroups(items: unknown): TimelineYearGroup[] {
   }
 
   const sorted = sortByDateDesc(items as ContentItem[]);
-  const yearMap = new Map<number, Map<number, { label: string; items: ContentItem[] }>>();
+  const yearMap = new Map<
+    number,
+    Map<number, { label: string; items: ContentItem[] }>
+  >();
 
   for (const item of sorted) {
     const { year, month, monthLabel } = extractYearMonth(

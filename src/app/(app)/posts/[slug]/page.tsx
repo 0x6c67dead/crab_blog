@@ -3,16 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import {
-  getContentBySlug,
-  getSeriesBySlug,
-  loadAllContent,
+  getPostBySlug,
   loadPosts,
 } from "@/server/services/content.service";
 import { TagPill } from "@/shared/components/atoms/tag-pill/tag-pill";
 import { BacklinksPanel } from "@/shared/components/molecules/backlinks-panel/backlinks-panel";
 import { CopyMarkdownAction } from "@/shared/components/molecules/copy-markdown-action/copy-markdown-action";
 import { MdxRenderer } from "@/shared/components/molecules/mdx-renderer/mdx-renderer";
-import { SeriesStepper } from "@/shared/components/molecules/series-stepper/series-stepper";
 import { TableOfContents } from "@/shared/components/molecules/table-of-contents/table-of-contents";
 import { PostEngagement } from "@/shared/components/organisms/post-engagement/post-engagement";
 import type { BacklinkRef } from "@/shared/types/content.types";
@@ -31,7 +28,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getContentBySlug("post", slug);
+  const post = getPostBySlug(slug);
   if (!post) {
     return { title: "Artigo não encontrado" };
   }
@@ -66,22 +63,17 @@ export default async function PostDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getContentBySlug("post", slug);
+  const post = getPostBySlug(slug);
   if (!post) {
     notFound();
   }
 
-  const series = post.frontmatter.series
-    ? getSeriesBySlug(post.frontmatter.series)
-    : null;
-
-  const allItems = loadAllContent();
+  const allItems = loadPosts();
   const outboundRelated: BacklinkRef[] = post.outboundSlugs
     .map((targetSlug) => allItems.find((item) => item.slug === targetSlug))
     .filter((item): item is NonNullable<typeof item> => Boolean(item))
     .map((item) => ({
       slug: item.slug,
-      kind: item.kind,
       title: item.frontmatter.title,
       pillar: item.frontmatter.pillar,
       template: item.frontmatter.template,
@@ -100,11 +92,11 @@ export default async function PostDetailPage({
 
       <article className="mx-auto w-full max-w-3xl">
         <Link
-          href="/posts"
+          href="/"
           className="mb-8 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-primary"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Artigos
+          Blog
         </Link>
 
         <header className="border-b border-border-subtle pb-8">
@@ -142,15 +134,11 @@ export default async function PostDetailPage({
         <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-6">
           <div className="flex flex-wrap gap-1.5">
             {post.frontmatter.tags.map((tag) => (
-              <TagPill key={tag} tag={tag} href={`/posts?tag=${tag}`} />
+              <TagPill key={tag} tag={tag} href={`/?tag=${tag}`} />
             ))}
           </div>
           <CopyMarkdownAction rawMarkdown={post.rawContent} />
         </footer>
-
-        {series ? (
-          <SeriesStepper series={series} currentSlug={post.slug} />
-        ) : null}
 
         <BacklinksPanel
           backlinks={post.backlinks}

@@ -8,8 +8,6 @@ level: "intermediario"
 tags: ["typescript", "zod", "vitest", "testes", "seguranca"]
 locale: "pt-br"
 draft: false
-series: "construindo-o-crab-blog"
-seriesOrder: 2
 related: ["arquitetura-estatica-git-first-crab-blog", "zod-limites-explicitos-fronteira"]
 ---
 
@@ -27,7 +25,7 @@ Uma fronteira segura combina **dois mecanismos complementares**:
 2. **Testes unitários adversariais (Vitest)**: cada função pública é atacada com ausência de dados, tipos errados, limites exatos (`min - 1`, `max + 1`) e anomalias numéricas (`0`, negativos, decimais, booleanos, `NaN`, `Infinity`).
 
 > [!NOTE]
-> Veja também a nota rápida [TIL sobre limites explícitos no Zod v4](/til/zod-limites-explicitos-fronteira) para um checklist resumido de revisão.
+> Veja também o artigo [Sempre definir limites .min() e .max() em schemas Zod de fronteira](/posts/zod-limites-explicitos-fronteira) para um checklist resumido de revisão.
 
 ## Implementação Passo a Passo
 

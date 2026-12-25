@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
-import { getContentBySlug, loadPosts } from "@/server/services/content.service";
+import { getPostBySlug, loadPosts } from "@/server/services/content.service";
 import { CRAB_LOGO_PATH } from "@/shared/components/atoms/crab-logo/crab-logo";
 
+export const dynamic = "force-static";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,7 +16,7 @@ export default async function PostOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getContentBySlug("post", slug);
+  const post = getPostBySlug(slug);
 
   const title = post?.frontmatter.title ?? "crab_blog";
   const pillar = post?.frontmatter.pillar.toUpperCase() ?? "TECH";

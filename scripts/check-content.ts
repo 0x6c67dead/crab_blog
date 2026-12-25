@@ -11,9 +11,7 @@ function main(): void {
     process.exit(1);
   }
 
-  console.log(
-    `Conteúdo válido: ${report.postsCount} posts, ${report.tilsCount} TILs, ${report.seriesCount} séries.`,
-  );
+  console.log(`Conteúdo válido: ${report.postsCount} artigos.`);
 }
 
 main();

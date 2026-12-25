@@ -1,24 +1,57 @@
 "use client";
 
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 import { CrabLogo } from "@/shared/components/atoms/crab-logo/crab-logo";
 import { ThemeToggle } from "@/shared/components/atoms/theme-toggle/theme-toggle";
+import { CONTENT_LIMITS } from "@/shared/schemas/content.schema";
+import { buildDuckDuckGoSearchUrl } from "@/shared/utils/search.utils";
 
 const NAV_ITEMS = [
-  { href: "/posts", label: "Artigos" },
-  { href: "/til", label: "TIL" },
-  { href: "/series", label: "Séries" },
+  { href: "/", label: "Blog" },
   { href: "/timeline", label: "Timeline" },
   { href: "/sobre", label: "Sobre" },
 ] as const;
 
+function isNavItemActive(pathname: string, href: string): boolean {
+  if (href === "/") {
+    return pathname === "/" || pathname.startsWith("/posts/");
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  function openSearch() {
-    window.dispatchEvent(new CustomEvent("crab-blog:open-search"));
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) {
+      inputRef.current?.focus();
+      return;
+    }
+
+    const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    const siteUrl = configuredUrl || window.location.origin;
+    const searchUrl = buildDuckDuckGoSearchUrl(trimmed, siteUrl);
+    window.open(searchUrl, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -38,8 +71,7 @@ export function SiteHeader() {
             className="hidden items-center gap-1 md:flex"
           >
             {NAV_ITEMS.map((item) => {
-              const isActive =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const isActive = isNavItemActive(pathname, item.href);
               return (
                 <Link
                   key={item.href}
@@ -58,18 +90,34 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={openSearch}
-            className="inline-flex h-8 items-center gap-2 rounded-sm border border-border-subtle bg-bg-surface px-2.5 text-xs text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
-            aria-label="Abrir busca rápida"
+          <form
+            role="search"
+            onSubmit={handleSearchSubmit}
+            className="flex h-8 w-36 items-center gap-1.5 rounded-sm border border-border-subtle bg-bg-surface px-2.5 text-xs text-text-secondary transition-colors focus-within:border-accent-primary hover:border-border-strong sm:w-52"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Buscar</span>
-            <kbd className="rounded-sm border border-border-subtle bg-bg-elevated px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
+            <Search
+              className="h-3.5 w-3.5 shrink-0 text-text-muted"
+              aria-hidden="true"
+            />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.currentTarget.blur();
+                }
+              }}
+              maxLength={CONTENT_LIMITS.QUERY_MAX}
+              placeholder="Buscar..."
+              aria-label="Buscar no blog via DuckDuckGo"
+              className="w-full min-w-0 bg-transparent text-xs text-text-primary outline-none placeholder:text-text-muted"
+            />
+            <kbd className="hidden shrink-0 rounded-sm border border-border-subtle bg-bg-elevated px-1.5 py-0.5 font-mono text-[10px] text-text-muted sm:inline">
               ⌘K
             </kbd>
-          </button>
+          </form>
 
           <ThemeToggle />
         </div>
@@ -80,8 +128,7 @@ export function SiteHeader() {
         className="flex items-center gap-1 overflow-x-auto border-t border-border-subtle px-4 py-2 md:hidden"
       >
         {NAV_ITEMS.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const isActive = isNavItemActive(pathname, item.href);
           return (
             <Link
               key={item.href}

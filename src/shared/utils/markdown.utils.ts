@@ -96,7 +96,7 @@ export function extractHeadings(markdown: unknown): HeadingItem[] {
 export function extractInternalSlugs(markdown: unknown): string[] {
   const parsed = MarkdownStringSchema.parse(markdown);
   const withoutCode = stripFencedCodeBlocks(parsed);
-  const regex = /\]\(\/(?:posts|til)\/([a-z0-9-]+)(?:#[^)\s]*)?\)/g;
+  const regex = /\]\(\/posts\/([a-z0-9-]+)(?:#[^)\s]*)?\)/g;
   const found = new Set<string>();
 
   for (const match of withoutCode.matchAll(regex)) {

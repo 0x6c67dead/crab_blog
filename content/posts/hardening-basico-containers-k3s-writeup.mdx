@@ -9,8 +9,6 @@ category: "Container Security & AppSec"
 tags: ["cybersec", "k3s", "devops", "hardening", "linux"]
 locale: "pt-br"
 draft: false
-series: "construindo-o-crab-blog"
-seriesOrder: 3
 related: ["arquitetura-estatica-git-first-crab-blog", "namespaces-e-cgroups-na-pratica"]
 ---
 
@@ -42,4 +40,4 @@ curl -fsSI http://localhost:3000/api/healthz | grep -iE "x-content-type|x-frame-
 
 - `poweredByHeader: false` no `next.config.ts` para evitar fingerprinting trivial.
 - Rota `/api/healthz` sem acesso a segredos ou banco para `livenessProbe` / `readinessProbe`.
-- Relembrar fundamentos de isolamento do kernel no TIL [Namespaces e cgroups na prática](/til/namespaces-e-cgroups-na-pratica).
+- Relembrar fundamentos de isolamento do kernel no artigo [Namespaces e cgroups na prática](/posts/namespaces-e-cgroups-na-pratica).

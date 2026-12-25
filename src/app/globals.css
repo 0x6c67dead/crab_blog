@@ -57,7 +57,7 @@
   --color-title-card: var(--title-card);
   --color-title-card-hover: var(--title-card-hover);
   --font-sans: var(--font-literata), Georgia, Cambria, "Times New Roman", serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-fira-code), ui-monospace, SFMono-Regular, monospace;
   --font-reading: var(--font-literata), Georgia, Cambria, "Times New Roman", serif;
 }
 

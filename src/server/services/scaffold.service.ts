@@ -5,7 +5,6 @@ import { z } from "zod";
 import {
   ContentFrontmatterSchema,
   ScaffoldInputSchema,
-  SeriesDefinitionSchema,
   SlugSchema,
 } from "@/shared/schemas/content.schema";
 import type {
@@ -60,25 +59,17 @@ export function buildContentFileFromTemplate(
   const publishedAt = input.publishedAt ?? getTodayIsoDate();
   const formattedTags = `[${input.tags.map((t) => `"${t}"`).join(", ")}]`;
 
-  let rendered = rawTemplate
+  const rendered = rawTemplate
     .replaceAll("{{TITLE}}", input.title.replaceAll('"', '\\"'))
     .replaceAll("{{PUBLISHED_AT}}", publishedAt)
     .replaceAll("{{PILLAR}}", input.pillar)
     .replaceAll("{{TAGS}}", formattedTags);
 
-  if (input.series && input.seriesOrder !== undefined) {
-    rendered = rendered.replace(
-      /^draft:\s*true$/m,
-      `draft: true\nseries: "${input.series}"\nseriesOrder: ${input.seriesOrder}`,
-    );
-  }
-
   const parsedCheck = matter(rendered);
   ContentFrontmatterSchema.parse(parsedCheck.data);
 
-  const targetSubdir = input.template === "til" ? "til" : "posts";
-  const relativePath = path.join("content", targetSubdir, `${slug}.mdx`);
-  const absolutePath = path.join(contentRootDir, targetSubdir, `${slug}.mdx`);
+  const relativePath = path.join("content", "posts", `${slug}.mdx`);
+  const absolutePath = path.join(contentRootDir, "posts", `${slug}.mdx`);
 
   return {
     slug,
@@ -127,59 +118,23 @@ export function validateAllContent(
       : DirPathSchema.parse(options.publicRootDir);
   const issues: ContentValidationIssue[] = [];
 
-  const seriesSlugs = new Set<string>();
-  const seriesDir = path.join(root, "series");
-  let seriesCount = 0;
-
-  if (fs.existsSync(seriesDir)) {
-    const seriesFiles = fs
-      .readdirSync(seriesDir, { withFileTypes: true })
-      .filter((e) => e.isFile() && e.name.endsWith(".json"));
-
-    for (const entry of seriesFiles) {
-      const fileLabel = path.join("series", entry.name);
-      try {
-        const raw = fs.readFileSync(path.join(seriesDir, entry.name), "utf-8");
-        const parsed = SeriesDefinitionSchema.parse(JSON.parse(raw));
-        if (seriesSlugs.has(parsed.slug)) {
-          issues.push({
-            file: fileLabel,
-            message: `Slug de série duplicado: "${parsed.slug}"`,
-          });
-        } else {
-          seriesSlugs.add(parsed.slug);
-          seriesCount += 1;
-        }
-      } catch (err) {
-        issues.push({
-          file: fileLabel,
-          message: err instanceof Error ? err.message : "Erro ao validar série",
-        });
-      }
-    }
-  }
-
   const allSlugs = new Set<string>();
   const pendingRefs: Array<{
     file: string;
     targetSlug: string;
-    kind: "related" | "link" | "series" | "image";
+    kind: "related" | "link" | "image";
   }> = [];
 
-  const scanDir = (subdir: "posts" | "til"): number => {
-    const dir = path.join(root, subdir);
-    if (!fs.existsSync(dir)) {
-      return 0;
-    }
+  const dir = path.join(root, "posts");
+  let postsCount = 0;
 
+  if (fs.existsSync(dir)) {
     const files = fs
       .readdirSync(dir, { withFileTypes: true })
       .filter((e) => e.isFile() && e.name.endsWith(".mdx"));
 
-    let validCount = 0;
-
     for (const entry of files) {
-      const fileLabel = path.join(subdir, entry.name);
+      const fileLabel = path.join("posts", entry.name);
       const rawSlug = entry.name.replace(/\.mdx$/, "");
       const slugCheck = SlugSchema.safeParse(rawSlug);
       if (!slugCheck.success) {
@@ -204,28 +159,6 @@ export function validateAllContent(
         const parsed = matter(raw);
         const frontmatter = ContentFrontmatterSchema.parse(parsed.data);
 
-        if (subdir === "til" && frontmatter.template !== "til") {
-          issues.push({
-            file: fileLabel,
-            message: 'Arquivo em content/til deve usar template "til"',
-          });
-          continue;
-        }
-        if (subdir === "posts" && frontmatter.template === "til") {
-          issues.push({
-            file: fileLabel,
-            message: 'Arquivo com template "til" deve ficar em content/til',
-          });
-          continue;
-        }
-
-        if (frontmatter.series) {
-          pendingRefs.push({
-            file: fileLabel,
-            targetSlug: frontmatter.series,
-            kind: "series",
-          });
-        }
         for (const rel of frontmatter.related) {
           pendingRefs.push({
             file: fileLabel,
@@ -248,7 +181,7 @@ export function validateAllContent(
           });
         }
 
-        validCount += 1;
+        postsCount += 1;
       } catch (err) {
         issues.push({
           file: fileLabel,
@@ -256,22 +189,10 @@ export function validateAllContent(
         });
       }
     }
-
-    return validCount;
-  };
-
-  const postsCount = scanDir("posts");
-  const tilsCount = scanDir("til");
+  }
 
   for (const ref of pendingRefs) {
-    if (ref.kind === "series") {
-      if (!seriesSlugs.has(ref.targetSlug)) {
-        issues.push({
-          file: ref.file,
-          message: `Série referenciada não encontrada em content/series/: "${ref.targetSlug}"`,
-        });
-      }
-    } else if (ref.kind === "image") {
+    if (ref.kind === "image") {
       const normalizedRel = ref.targetSlug.replace(/^\/+/, "");
       const absoluteImg = path.join(publicRoot, normalizedRel);
       if (!fs.existsSync(absoluteImg)) {
@@ -291,8 +212,6 @@ export function validateAllContent(
   return {
     ok: issues.length === 0,
     postsCount,
-    tilsCount,
-    seriesCount,
     issues,
   };
 }
